@@ -3,13 +3,19 @@ package dev.blockexception.bexceptmod;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Properties;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import net.fabricmc.loader.api.FabricLoader;
 
 final class BExceptModConfig {
+	private static final Logger LOGGER = LoggerFactory.getLogger("bexceptmod");
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("bexceptmod.properties");
 
 	String language = "en_us";
@@ -42,8 +48,9 @@ final class BExceptModConfig {
 		Properties properties = new Properties();
 		try (InputStream input = Files.newInputStream(FILE)) {
 			properties.load(input);
-		} catch (IOException exception) {
-			throw new IllegalStateException("Could not read BExceptMod config at " + FILE, exception);
+		} catch (IOException | IllegalArgumentException exception) {
+			LOGGER.warn("Could not read BExceptMod config at {}, using default settings", FILE, exception);
+			return config;
 		}
 
 		config.language = BExceptModTranslations.normalizeLanguage(properties.getProperty("language", config.language));
@@ -87,13 +94,19 @@ final class BExceptModConfig {
 		properties.setProperty("disableBiomeBlend", Boolean.toString(disableBiomeBlend));
 		properties.setProperty("disableMipmaps", Boolean.toString(disableMipmaps));
 
+		Path temporaryFile = FILE.resolveSibling(FILE.getFileName() + ".tmp");
 		try {
 			Files.createDirectories(FILE.getParent());
-			try (OutputStream output = Files.newOutputStream(FILE)) {
+			try (OutputStream output = Files.newOutputStream(temporaryFile)) {
 				properties.store(output, "BExceptMod settings");
 			}
+			try {
+				Files.move(temporaryFile, FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException exception) {
+				Files.move(temporaryFile, FILE, StandardCopyOption.REPLACE_EXISTING);
+			}
 		} catch (IOException exception) {
-			throw new IllegalStateException("Could not save BExceptMod config at " + FILE, exception);
+			LOGGER.error("Could not save BExceptMod config at {}", FILE, exception);
 		}
 	}
 
@@ -102,10 +115,13 @@ final class BExceptModConfig {
 		if (value == null) {
 			return defaultValue;
 		}
-		if (!value.equalsIgnoreCase("true") && !value.equalsIgnoreCase("false")) {
-			throw new IllegalStateException("Invalid boolean value for BExceptMod config key " + key + ": " + value);
+
+		String trimmed = value.trim();
+		if (!trimmed.equalsIgnoreCase("true") && !trimmed.equalsIgnoreCase("false")) {
+			LOGGER.warn("Invalid boolean value '{}' for BExceptMod config key {}, using {}", value, key, defaultValue);
+			return defaultValue;
 		}
-		return Boolean.parseBoolean(value);
+		return Boolean.parseBoolean(trimmed);
 	}
 
 	private static int readInt(Properties properties, String key, int defaultValue, int min, int max) {
@@ -113,14 +129,20 @@ final class BExceptModConfig {
 		if (value == null) {
 			return defaultValue;
 		}
+
+		int parsed;
 		try {
-			int parsed = Integer.parseInt(value);
-			if (parsed < min || parsed > max) {
-				throw new IllegalStateException("BExceptMod config key " + key + " must be between " + min + " and " + max);
-			}
-			return parsed;
+			parsed = Integer.parseInt(value.trim());
 		} catch (NumberFormatException exception) {
-			throw new IllegalStateException("Invalid integer value for BExceptMod config key " + key + ": " + value, exception);
+			LOGGER.warn("Invalid integer value '{}' for BExceptMod config key {}, using {}", value, key, defaultValue);
+			return defaultValue;
 		}
+
+		if (parsed < min || parsed > max) {
+			int clamped = Math.max(min, Math.min(max, parsed));
+			LOGGER.warn("BExceptMod config key {} must be between {} and {} (was {}), using {}", key, min, max, parsed, clamped);
+			return clamped;
+		}
+		return parsed;
 	}
 }

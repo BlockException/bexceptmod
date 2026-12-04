@@ -18,7 +18,7 @@ previous settings when you turn the mode off.
 
 | Feature | Description | Default key |
 | --- | --- | :---: |
-| System HUD | FPS, optional frame time below it, Minecraft CPU usage, and used/available Java heap in the top-right corner | — |
+| System HUD | FPS, optional frame time below it, Minecraft CPU usage, and used/maximum Java heap in the top-right corner | — |
 | Night vision | Toggle client-side night vision and temporarily raise Minecraft's gamma; adjust strength | `G` |
 | High-FPS mode | Adjust graphics options for improved performance | `H` |
 
@@ -89,4 +89,3 @@ for example `bexceptmod-26.2-1.0.0.jar`.
 
 Bug reports and pull requests are welcome. See the
 [contribution guide](CONTRIBUTING.md) for reporting and verification details.
-

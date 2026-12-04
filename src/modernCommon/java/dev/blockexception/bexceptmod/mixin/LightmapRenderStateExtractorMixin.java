@@ -31,8 +31,12 @@ public abstract class LightmapRenderStateExtractorMixin {
 	@Inject(method = "extract", at = @At("TAIL"))
 	private void bexceptmod$applyClientNightVision(LightmapRenderState state, float tickProgress, CallbackInfo callbackInfo) {
 		if (BExceptModClient.isGammaEnabled()) {
-			state.nightVisionEffectIntensity = BExceptModClient.getNightVisionStrength();
-			state.nightVisionColor = WHITE;
+			float strength = BExceptModClient.getNightVisionStrength();
+			// Never weaken a real night vision effect (e.g. from a potion).
+			if (strength > state.nightVisionEffectIntensity) {
+				state.nightVisionEffectIntensity = strength;
+				state.nightVisionColor = WHITE;
+			}
 		}
 	}
 }
