@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +51,7 @@ final class BExceptModTranslations {
 		}
 	}
 
-	private static final List<String> LANGUAGES = List.of("en_us", "de_de", "es_es", "fr_fr", "pl_pl");
+	private static final List<String> LANGUAGES = Arrays.stream(Language.values()).map(Language::code).toList();
 	private static final Map<String, Map<String, String>> TRANSLATIONS = loadTranslations();
 	private static volatile String currentLanguage = "en_us";
 
