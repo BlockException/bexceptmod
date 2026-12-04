@@ -19,7 +19,8 @@ public abstract class ShaderNightVisionMixin {
 			CallbackInfoReturnable<Float> callbackInfo
 	) {
 		if (BExceptModClient.isGammaEnabled()) {
-			callbackInfo.setReturnValue(BExceptModClient.getNightVisionStrength());
+			// Never weaken a real night vision effect (e.g. from a potion).
+			callbackInfo.setReturnValue(Math.max(callbackInfo.getReturnValue(), BExceptModClient.getNightVisionStrength()));
 		}
 	}
 }
