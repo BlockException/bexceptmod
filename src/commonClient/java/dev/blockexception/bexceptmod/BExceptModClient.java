@@ -12,6 +12,7 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.server.level.ParticleStatus;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public class BExceptModClient implements ClientModInitializer {
@@ -39,13 +40,20 @@ public class BExceptModClient implements ClientModInitializer {
 				togglePerformanceMode(client);
 			}
 		});
+		// Restore the player's gamma before the client shuts down, so the temporary
+		// night-vision gamma is not written to options.txt.
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			if (gammaEnabled) {
+				gammaEnabled = false;
+				client.options.gamma().set(previousGamma);
+			}
+		});
 	}
 
 	static List<String> getHudLines() {
 		Minecraft minecraft = Minecraft.getInstance();
 		long maxMemory = Runtime.getRuntime().maxMemory();
 		long usedMemory = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-		long freeMemory = maxMemory - usedMemory;
 
 		List<String> lines = new ArrayList<>();
 		if (CONFIG.showFps) {
@@ -64,14 +72,11 @@ public class BExceptModClient implements ClientModInitializer {
 		}
 		if (CONFIG.showRam) {
 			lines.add(BExceptModTranslations.translate("bexceptmod.hud.ram") + ": "
-					+ toMegabytes(usedMemory) + " / " + toMegabytes(freeMemory) + " MB");
+					+ toMegabytes(usedMemory) + " / " + toMegabytes(maxMemory) + " MB");
 		}
 		if (performanceSnapshot != null) {
 			lines.add(BExceptModTranslations.translate("bexceptmod.hud.performance") + ": "
 					+ BExceptModTranslations.translate("bexceptmod.hud.on"));
-		}
-		if (lines.isEmpty()) {
-			return List.of();
 		}
 		return lines;
 	}
