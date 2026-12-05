@@ -13,6 +13,7 @@
   "bexceptmod.config.missing_cloth": "Instala Cloth Config para editar los ajustes.",
   "bexceptmod.config.back": "Volver",
   "bexceptmod.config.language": "Idioma del mod",
+  "bexceptmod.config.category.general": "General",
   "bexceptmod.config.category.controls": "Controles",
   "bexceptmod.config.category.hud": "HUD",
   "bexceptmod.config.category.explosions": "Efectos de explosión",

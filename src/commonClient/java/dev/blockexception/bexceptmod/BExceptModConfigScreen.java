@@ -22,8 +22,8 @@ final class BExceptModConfigScreen {
 				});
 		ConfigEntryBuilder entries = builder.entryBuilder();
 
-		ConfigCategory controls = builder.getOrCreateCategory(BExceptModTranslations.text("bexceptmod.config.category.controls"));
-		controls.addEntry(entries.startEnumSelector(
+		ConfigCategory general = builder.getOrCreateCategory(BExceptModTranslations.text("bexceptmod.config.category.general"));
+		general.addEntry(entries.startEnumSelector(
 						BExceptModTranslations.text("bexceptmod.config.language"),
 						BExceptModTranslations.Language.class,
 						BExceptModTranslations.Language.fromConfig(config.language)
@@ -31,6 +31,8 @@ final class BExceptModConfigScreen {
 				.setDefaultValue(BExceptModTranslations.Language.ENGLISH)
 				.setSaveConsumer(value -> config.language = value.code())
 				.build());
+
+		ConfigCategory controls = builder.getOrCreateCategory(BExceptModTranslations.text("bexceptmod.config.category.controls"));
 		controls.addEntry(entries.fillKeybindingField(
 				BExceptModTranslations.text("key.bexceptmod.toggle_gamma"),
 				BExceptModClient.getGammaKeyMapping()
