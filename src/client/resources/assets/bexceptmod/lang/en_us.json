@@ -8,6 +8,7 @@
   "bexceptmod.hud.ram": "RAM",
   "bexceptmod.hud.performance": "PERF",
   "bexceptmod.hud.on": "ON",
+  "bexceptmod.hud.unavailable": "n/a",
   "bexceptmod.config.title": "BExceptMod Settings",
   "bexceptmod.config.missing_cloth": "Install Cloth Config to edit settings.",
   "bexceptmod.config.back": "Back",
