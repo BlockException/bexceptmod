@@ -3,6 +3,7 @@ package dev.blockexception.bexceptmod;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.sun.management.OperatingSystemMXBean;
 
@@ -40,12 +41,16 @@ public class BExceptModClient implements ClientModInitializer {
 				togglePerformanceMode(client);
 			}
 		});
-		// Restore the player's gamma before the client shuts down, so the temporary
-		// night-vision gamma is not written to options.txt.
+		// Restore the player's gamma and graphics settings before the client shuts down,
+		// so the temporary values are not written to options.txt.
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
 			if (gammaEnabled) {
 				gammaEnabled = false;
 				client.options.gamma().set(previousGamma);
+			}
+			if (performanceSnapshot != null) {
+				performanceSnapshot.restore(client);
+				performanceSnapshot = null;
 			}
 		});
 	}
@@ -60,7 +65,7 @@ public class BExceptModClient implements ClientModInitializer {
 			lines.add(BExceptModTranslations.translate("bexceptmod.hud.fps") + ": " + minecraft.getFps());
 			if (CONFIG.showFrameTime) {
 				lines.add(String.format(
-						java.util.Locale.ROOT,
+						Locale.ROOT,
 						"%s: %.1f ms",
 						BExceptModTranslations.translate("bexceptmod.hud.frame_time"),
 						minecraft.getFrameTimeNs() / 1_000_000.0
@@ -127,7 +132,7 @@ public class BExceptModClient implements ClientModInitializer {
 	}
 
 	public static boolean isGammaEnabled() {
-		return gammaEnabled && CONFIG.nightVisionPercent > 0;
+		return gammaEnabled;
 	}
 
 	public static float getNightVisionStrength() {
@@ -156,11 +161,13 @@ public class BExceptModClient implements ClientModInitializer {
 
 	private static String getCpuUsage() {
 		if (OS_BEAN == null) {
-			return "n/v";
+			return BExceptModTranslations.translate("bexceptmod.hud.unavailable");
 		}
 
 		double load = OS_BEAN.getProcessCpuLoad();
-		return load < 0 ? "n/v" : Math.round(load * 100) + "%";
+		return load < 0
+				? BExceptModTranslations.translate("bexceptmod.hud.unavailable")
+				: Math.round(load * 100) + "%";
 	}
 
 	private static long toMegabytes(long bytes) {
