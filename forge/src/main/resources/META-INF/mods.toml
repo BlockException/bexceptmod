@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="bexceptmod"
+version="${version}"
+displayName="BExceptMod"
+logoFile="assets/bexceptmod/icon.png"
+displayURL="https://comutions.de"
+authors="BlockException_, Honichmelone44"
+description='''
+Client-side system HUD, toggleable night vision, and configurable graphics performance settings.
+'''
+
+[[dependencies.bexceptmod]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.28,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.bexceptmod]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.bexceptmod]]
+modId="cloth_config"
+mandatory=false
+versionRange="[11.1.118,)"
+ordering="AFTER"
+side="CLIENT"

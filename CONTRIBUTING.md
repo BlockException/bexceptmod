@@ -22,15 +22,24 @@ requests are welcome.
 - [ ] Documentation and translations have been updated where needed.
 - [ ] No credentials, private data, or generated build files have been added.
 
-The mod currently supports Minecraft **1.21.11, 26.1, 26.2, and 26.3**. The
-GitHub Actions build checks all four variants. Run the default 26.2 build
-locally with:
+The Fabric mod currently supports Minecraft **1.21.11, 26.1, 26.2, and
+26.3**. Forge support is available for Minecraft **1.20.1** with Forge
+**47.4.28**. Run the default Fabric 26.2 build locally with:
 
 ```sh
 ./gradlew clean build
 ```
 
-For a targeted build, use the matching dependency versions from
+To build the Forge variant locally, use its separate Gradle 8.8 wrapper:
+
+```sh
+cd forge
+./gradlew clean build
+```
+
+The Forge JAR is written to `build/forge/libs/` at the repository root.
+
+For a targeted Fabric build, use the matching dependency versions from
 [`.github/workflows/build.yml`](./.github/workflows/build.yml), for example:
 
 ```sh
@@ -41,5 +50,5 @@ For a targeted build, use the matching dependency versions from
   -Pcloth_config_version=21.11.153
 ```
 
-All supported variants require Java 25 to run the Gradle build. The 1.21.11 mod
-is still compiled with Java 21 as its target.
+Fabric builds use Java 25 to run Gradle; Minecraft 1.21.11 is compiled with
+Java 21. The Forge build uses Java 17.
