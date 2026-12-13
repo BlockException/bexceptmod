@@ -1,0 +1,83 @@
+plugins {
+	id 'net.minecraftforge.gradle' version '6.0.54'
+	id 'java'
+}
+
+group = 'dev.blockexception'
+version = providers.gradleProperty('mod_version').getOrElse('1.0.0')
+
+base {
+	archivesName = 'bexceptmod-forge-1.20.1'
+}
+
+repositories {
+	maven { url = 'https://maven.shedaniel.me/' }
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+minecraft {
+	mappings channel: 'official', version: '1.20.1'
+
+	runs {
+		client {
+			workingDirectory project.file('../run/forge-client')
+
+			mods {
+				bexceptmod {
+					source sourceSets.main
+				}
+			}
+		}
+	}
+}
+
+sourceSets {
+	main {
+		java {
+			srcDirs = ['src/main/java', '../src/commonClient/java']
+			exclude 'dev/blockexception/bexceptmod/BExceptModClient.java'
+			exclude 'dev/blockexception/bexceptmod/BExceptModConfig.java'
+			exclude 'dev/blockexception/bexceptmod/BExceptModConfigScreen.java'
+			exclude 'dev/blockexception/bexceptmod/mixin/**'
+		}
+		resources {
+			srcDirs = ['src/main/resources', '../src/main/resources', '../src/client/resources']
+			exclude 'fabric.mod.json'
+		}
+	}
+}
+
+dependencies {
+	minecraft 'net.minecraftforge:forge:1.20.1-47.4.28'
+	compileOnly fg.deobf('me.shedaniel.cloth:cloth-config-forge:11.1.118')
+}
+
+tasks.withType(ProcessResources).configureEach {
+	def modVersion = project.version
+	inputs.property 'version', modVersion
+	filesMatching('META-INF/mods.toml') {
+		expand 'version': modVersion
+	}
+}
+
+tasks.named('jar', Jar).configure {
+	archiveFileName = "bexceptmod-forge-1.20.1-${project.version}.jar"
+	destinationDirectory = rootProject.layout.projectDirectory.dir('../build/forge/libs')
+	manifest {
+		attributes([
+				'Specification-Title'     : 'bexceptmod',
+				'Specification-Vendor'    : 'BlockException_',
+				'Specification-Version'   : '1',
+				'Implementation-Title'    : project.name,
+				'Implementation-Version'  : project.version,
+				'Implementation-Vendor'   : 'BlockException_'
+		])
+	}
+}
+
+tasks.named('jar').configure {
+	finalizedBy 'reobfJar'
+}
