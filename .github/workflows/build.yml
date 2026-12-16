@@ -46,6 +46,11 @@ jobs:
             fabric_api_version: 0.165.0+26.3
             modmenu_version: 21.0.0
             cloth_config_version: 26.3.159
+          - minecraft_version: 26.4
+            java_version: '25'
+            fabric_api_version: 0.169.4+26.4
+            modmenu_version: 22.0.0-rc.1
+            cloth_config_version: 26.4.173
 
     outputs:
       release_version: ${{ steps.version.outputs.version }}

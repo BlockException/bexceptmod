@@ -33,7 +33,10 @@ loom {
 
 def clientVersionSources = isLegacyMinecraft
 		? ["src/legacy/java"]
-		: ["src/modernCommon/java", project.minecraft_version == "26.3" ? "src/modern263/java" : "src/modern/java"]
+		: ["src/modernCommon/java",
+			project.minecraft_version == "26.4" ? "src/modern264/java" :
+			project.minecraft_version == "26.3" ? "src/modern263/java" :
+			"src/modern/java"]
 sourceSets.client.java.setSrcDirs(["src/commonClient/java"] + clientVersionSources)
 
 dependencies {
